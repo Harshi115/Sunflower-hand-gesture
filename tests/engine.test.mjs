@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {clamp,pinchRatio,handTargets,smooth} from '../public/engine.mjs';
+const lm=(distance)=>Array.from({length:21},(_,i)=>({x:i===8?distance:i===9?.2:0,y:0}));
+test('clamp bounds target',()=>{assert.equal(clamp(-1),0);assert.equal(clamp(2),1)});
+test('closed pinch is zero',()=>assert.equal(pinchRatio(lm(0),100,100),0));
+test('open pinch is large',()=>assert.equal(pinchRatio(lm(.4),100,100),1));
+test('hand target separates and swaps left/right',()=>{const res={landmarks:[lm(.4),lm(0)],handedness:[[{categoryName:'Left'}],[{categoryName:'Right'}]]};assert.deepEqual(handTargets(res,100,100),{left:1,right:0});assert.deepEqual(handTargets(res,100,100,true),{left:0,right:1})});
+test('no hand preserves null targets',()=>assert.deepEqual(handTargets({},100,100),{left:null,right:null}));
+test('smoothing approaches target',()=>assert.equal(smooth(0,1,.1),.1));
